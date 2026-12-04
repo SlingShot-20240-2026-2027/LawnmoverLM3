@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.__________; // <-- change to match the folder this file is in
+package org.firstinspires.ftc.teamcode.__________.TurretTests; // <-- change to match the folder this file is in
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
@@ -26,12 +26,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
  * TURRET MATH (from the whiteboard):
  *   theta        = atan2(yT - yR, xT - xR)   field angle from robot to target
  *   thetaTurret  = theta - thetaRobot        angle the turret must turn, relative to robot front
- *   servo pos    = CENTER - thetaTurret * |CENTER - BACK| / 180
- *   (0.52 = forward, 0.15 = backward via the LEFT; positive thetaTurret = turn LEFT / CCW)
- *   Servos are limited to 0.04 - 0.62, so the turret reaches ~48 deg right and ~233 deg left.
+ *   servo pos    = CENTER - thetaTurret * (BACK - CENTER) / 180
+ *   (0.535 = forward, 0.92 = backward via the right; positive thetaTurret = turn LEFT / CCW)
  *
- * RELOCALIZE (A): bottom-right corner. Robot's BACK against the bottom wall, RIGHT side
- *   against the right wall, facing up the field (heading 90).
+ * RELOCALIZE (A): top-right corner. Robot's BACK against the top wall, LEFT side
+ *   against the right wall, facing down the field (heading -90).
  *
  * CONTROLS (gamepad1)
  *   Left stick   drive / strafe      Right stick X   turn
@@ -42,8 +41,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
  */
 @Disabled
 @Config
-@TeleOp(name = "TWM", group = "TeleOp")
-public class TWM extends LinearOpMode {
+@TeleOp(name = "WorkingTurret(Final)", group = "TeleOp")
+public class shooterTurret extends LinearOpMode {
 
     // ===================== FIELD / PINPOINT (inches) =====================
     public static double FIELD_SIZE = 144;
@@ -51,13 +50,12 @@ public class TWM extends LinearOpMode {
     public static double ROBOT_LENGTH = 18.0;   // front-to-back
     public static double ROBOT_WIDTH  = 18.0;   // side-to-side
 
-    // Bottom-right corner pose: back on bottom wall, right side on right wall, facing +Y
-    public static double CORNER_HEADING = 90.0;  // degrees
+    public static double CORNER_HEADING = -90.0;  // degrees
 
     // Blue hive cells - estimated from the field picture, measure to confirm
     public static double BLUE_HIVE_TOP_X    = 87.5;
     public static double BLUE_HIVE_TOP_Y    = 84.25;
-    public static double BLUE_HIVE_BOTTOM_X = 87.5;   // matched to the measured top X
+    public static double BLUE_HIVE_BOTTOM_X = 84.0;
     public static double BLUE_HIVE_BOTTOM_Y = 57.25;
 
     public static double X_POD_OFFSET = 2.014597644956093;
@@ -68,17 +66,17 @@ public class TWM extends LinearOpMode {
     // ===================== TURRET =====================
     // Measured servo positions:
     //   TURRET_CENTER_POS = turret facing straight ahead
-    //   TURRET_BACK_POS   = turret facing straight backward, reached by turning LEFT
+    //   TURRET_BACK_POS   = turret facing straight backward, reached by turning RIGHT
     // Position goes UP when the turret turns right, DOWN when it turns left.
     public static double TURRET_CENTER_POS = 0.52;
-    public static double TURRET_BACK_POS   = 0.15;
+    public static double TURRET_BACK_POS   = 0.92;
 
-    // Servo position limits - the servos are never sent anything outside this range
-    public static double SERVO_MIN_POS = 0.04;   // furthest LEFT
-    public static double SERVO_MAX_POS = 0.62;   // furthest RIGHT
+    // Safety limits for the turret (wires, frame, etc). 0 = forward, + = left, - = right.
+    public static double TURRET_MIN_DEG = -180.0;
+    public static double TURRET_MAX_DEG =  180.0;
 
     // true if that servo is mounted mirrored (facing servo 1), so it must spin the opposite way.
-    // A mirrored servo gets (1 - pos), so its straight-ahead position is 1 - 0.52 = 0.48.
+    // A mirrored servo gets (1 - pos), so its straight-ahead position is 1 - 0.535 = 0.465.
     public static boolean SERVO2_MIRRORED = false;
     public static boolean SERVO3_MIRRORED = false;
 
@@ -114,7 +112,7 @@ public class TWM extends LinearOpMode {
         initTurret();
         initPinpoint();
 
-        dash.addLine("Ready. Square the robot in the bottom-right corner and press A to relocalize.");
+        dash.addLine("Ready. Square the robot in the top-right corner and press A to relocalize.");
         dash.update();
 
         waitForStart();
@@ -147,10 +145,9 @@ public class TWM extends LinearOpMode {
             drive();
 
             if (!localized) {
-                dash.addLine("TURRET OFF - square up in the bottom-right corner and press A");
+                dash.addLine("TURRET OFF - square up in the top-right corner and press A");
             }
             dash.addData("Distance to hive (in)", "%.1f  (%s cell)", distance, hiveTopHalf ? "TOP" : "BOTTOM");
-            dash.addData("Aiming at (x, y)", "%.1f, %.1f  (%s)", hiveX, hiveY, hiveTopHalf ? "TOP" : "BOTTOM");
             dash.addData("Pose (x, y, heading)", "%.1f, %.1f, %.1f", robotX, robotY, robotHeading);
             dash.addData("Target field angle (theta)", "%.1f", targetFieldAngle);
             dash.addData("Turret angle wanted", "%.1f", turretAngle);
@@ -189,26 +186,15 @@ public class TWM extends LinearOpMode {
         turretAngle = wrapDeg(targetFieldAngle - robotHeading);
 
         // Servo position change per turret degree (from the measured center and backward positions)
-        double posPerDeg = Math.abs(TURRET_CENTER_POS - TURRET_BACK_POS) / 180.0;   // 0.37 / 180 = 0.00206
+        double posPerDeg = (TURRET_BACK_POS - TURRET_CENTER_POS) / 180.0;   // 0.385 / 180 = 0.00214
 
-        // How far the turret can turn each way within the servo limits (+ = left, - = right)
-        double max =  (TURRET_CENTER_POS - SERVO_MIN_POS) / posPerDeg;   // (0.52 - 0.04) / k = ~233 deg left
-        double min = -(SERVO_MAX_POS - TURRET_CENTER_POS) / posPerDeg;   // (0.62 - 0.52) / k = ~48 deg right
-
-        // The turret can go past 180 to the left, so a target behind-right can be reached
-        // by going the long way around to the left (e.g. -150 right = +210 left).
-        double angle = turretAngle;
-        if (angle < min && angle + 360.0 <= max) angle += 360.0;
-        else if (angle > max && angle - 360.0 >= min) angle -= 360.0;
-
-        outOfRange = angle < min || angle > max;
-        if (outOfRange) {
-            // Can't reach it either way - park at whichever limit is closer to the target
-            double toMin = Math.abs(wrapDeg(angle - min));
-            double toMax = Math.abs(wrapDeg(angle - max));
-            angle = toMin <= toMax ? min : max;
-        }
-        turretCommand = angle;
+        // Limit to what the turret can physically reach (servo position must stay 0..1)
+        double maxLeftDeg  = TURRET_CENTER_POS / posPerDeg;           // pos -> 0
+        double maxRightDeg = (1.0 - TURRET_CENTER_POS) / posPerDeg;   // pos -> 1
+        double min = Math.max(TURRET_MIN_DEG, -maxRightDeg);
+        double max = Math.min(TURRET_MAX_DEG,  maxLeftDeg);
+        turretCommand = Range.clip(turretAngle, min, max);
+        outOfRange = turretCommand != turretAngle;
 
         // Angle -> servo position.
         // thetaTurret is + for LEFT, but the servo position goes UP for RIGHT, so subtract.
@@ -217,17 +203,20 @@ public class TWM extends LinearOpMode {
     }
 
     private void setTurretServos(double pos) {
-        servoPos = Range.clip(pos, SERVO_MIN_POS, SERVO_MAX_POS);
+        servoPos = Range.clip(pos, 0.0, 1.0);
         turretServo1.setPosition(servoPos);
         turretServo2.setPosition(SERVO2_MIRRORED ? 1.0 - servoPos : servoPos);
         turretServo3.setPosition(SERVO3_MIRRORED ? 1.0 - servoPos : servoPos);
     }
+
     private static double wrapDeg(double a) {
         while (a > 180.0)   a -= 360.0;
         while (a <= -180.0) a += 360.0;
         return a;
     }
+
     // ===================== POSE / TARGET =====================
+
     private void updatePoseAndTarget() {
         Pose2D pose = pinpoint.getPosition();
         robotX = pose.getX(DistanceUnit.INCH);
@@ -239,7 +228,9 @@ public class TWM extends LinearOpMode {
         hiveY = hiveTopHalf ? BLUE_HIVE_TOP_Y : BLUE_HIVE_BOTTOM_Y;
         distance = Math.hypot(hiveX - robotX, hiveY - robotY);
     }
+
     // ===================== PINPOINT =====================
+
     private void initPinpoint() {
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
         pinpoint.setOffsets(X_POD_OFFSET, Y_POD_OFFSET, DistanceUnit.INCH);
@@ -250,10 +241,10 @@ public class TWM extends LinearOpMode {
         pinpoint.resetPosAndIMU();   // keep the robot still during init!
         relocalizeCorner();
     }
+
     private void relocalizeCorner() {
-        // Bottom-right corner: robot center is half a robot in from the right and bottom walls
-        double cornerX = FIELD_SIZE - ROBOT_WIDTH / 2.0;   // 144 - 9 = 135
-        double cornerY = ROBOT_LENGTH / 2.0;               // 0 + 9 = 9
+        double cornerX = FIELD_SIZE - ROBOT_WIDTH / 2.0;
+        double cornerY = FIELD_SIZE - ROBOT_LENGTH / 2.0;
         pinpoint.setPosition(new Pose2D(
                 DistanceUnit.INCH, cornerX, cornerY,
                 AngleUnit.DEGREES, CORNER_HEADING));
@@ -267,9 +258,8 @@ public class TWM extends LinearOpMode {
         backLeft   = hardwareMap.get(DcMotor.class, "bl");
         backRight  = hardwareMap.get(DcMotor.class, "br");
 
-        // Right side motors reversed
-        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
-        backRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+        backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
 
         for (DcMotor m : new DcMotor[]{frontLeft, frontRight, backLeft, backRight}) {
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -295,6 +285,7 @@ public class TWM extends LinearOpMode {
         backLeft.setPower(bl / max * speed);
         backRight.setPower(br / max * speed);
     }
+
     private void stopDrive() {
         frontLeft.setPower(0);
         frontRight.setPower(0);

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.__________; // <-- change to match the folder this file is in
+package org.firstinspires.ftc.teamcode.__________.ShooterTests; // <-- change to match the folder this file is in
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;

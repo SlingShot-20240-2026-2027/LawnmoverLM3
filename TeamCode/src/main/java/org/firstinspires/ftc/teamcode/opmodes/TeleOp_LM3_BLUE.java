@@ -8,5 +8,4 @@ import org.firstinspires.ftc.teamcode.globals.Alliance;
 public class TeleOp_LM3_BLUE extends TeleOp_LM3 {
     @Override
     protected Alliance getAlliance() { return Alliance.BLUE; }
-
 }

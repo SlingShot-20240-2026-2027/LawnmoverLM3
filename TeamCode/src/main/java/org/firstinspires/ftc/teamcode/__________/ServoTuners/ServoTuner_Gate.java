@@ -1,10 +1,12 @@
-package org.firstinspires.ftc.teamcode.__________;
+package org.firstinspires.ftc.teamcode.__________.ServoTuners;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "Servo Tuner")
+@Disabled
+@TeleOp(name = "Servo Tuner_Gate")
 public class ServoTuner_Gate extends OpMode {
 
     private static final double[] STEPS = {0.001, 0.005, 0.01, 0.05, 0.1};
@@ -19,7 +21,7 @@ public class ServoTuner_Gate extends OpMode {
 
     @Override
     public void init() {
-        gate = hardwareMap.get(Servo.class, "deployable");
+        gate = hardwareMap.get(Servo.class, "gate");
 
         gate.setPosition(pos1);
     }

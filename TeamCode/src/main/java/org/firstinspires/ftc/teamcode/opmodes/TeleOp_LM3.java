@@ -18,13 +18,6 @@ import org.firstinspires.ftc.teamcode.globals.BulkCache;
 import org.firstinspires.ftc.teamcode.globals.RobotHardware;
 
 /*
- * TeleOp LM3 + Pinpoint + auto-aiming turret + flywheel velocity from distance.
- * Shared by TeleOp_LM3_BLUE and TeleOp_LM3_RED - the subclass only picks the alliance.
- *
- * The turret does not move and the flywheel uses SHOOTER_VELOCITY until A is pressed once
- * (Localizer: BLUE = bottom-right corner facing up the field, RED = top-left corner facing down the field;
- * back against the end wall, side against the side wall).
- *
  * CONTROLS (gamepad1)
  *   Left stick     drive / strafe          Right stick X   turn
  *   RT (hold)      shoot (gate open)
