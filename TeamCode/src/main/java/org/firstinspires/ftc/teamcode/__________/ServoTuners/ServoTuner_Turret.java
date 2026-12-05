@@ -18,8 +18,7 @@ import com.qualcomm.robotcore.util.Range;
  *
  * Change the names below to match your Robot Configuration.
  */
-@Disabled
-@TeleOp(name = "Servo Tuner", group = "Tuning")
+@TeleOp(name = "Servo Tuner_Turret", group = "Tuning")
 public class ServoTuner_Turret extends LinearOpMode {
 
     // ---- Hardware config names ----

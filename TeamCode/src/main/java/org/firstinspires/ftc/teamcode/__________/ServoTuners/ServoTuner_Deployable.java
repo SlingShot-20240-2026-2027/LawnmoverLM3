@@ -5,8 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@Disabled
-@TeleOp(name = "Servo Tuner_Gate")
+@TeleOp(name = "Servo Tuner_Deployable")
 public class ServoTuner_Deployable extends OpMode {
 
     private static final double[] STEPS = {0.001, 0.005, 0.01, 0.05, 0.1};
@@ -21,7 +20,7 @@ public class ServoTuner_Deployable extends OpMode {
 
     @Override
     public void init() {
-        gate = hardwareMap.get(Servo.class, "gate");
+        gate = hardwareMap.get(Servo.class, "deployable");
 
         gate.setPosition(pos1);
     }

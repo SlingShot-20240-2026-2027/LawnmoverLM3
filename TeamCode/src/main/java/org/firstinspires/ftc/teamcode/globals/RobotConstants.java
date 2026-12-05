@@ -8,8 +8,8 @@ public class RobotConstants {
     public static final double IN_POWER = 1;
     public static final double OUT_POWER = -1;
     //Gate
-    public static final double GATE_OPEN = 0.34;
-    public static final double GATE_CLOSED = 0.46;
+    public static final double GATE_OPEN = 0.37;
+    public static final double GATE_CLOSED = 0.47;
     //Butterfly
     public static final double DEPLOY_BUTTERFLY1 = 0.24;
     public static final double IDLE_BUTTERFLY1 = 0.45;
@@ -39,6 +39,9 @@ public class RobotConstants {
     public static boolean TURRET_SERVO3_MIRRORED = false;
     public static double TURRET_OFFSET_FORWARD = 0.0;
     public static double TURRET_OFFSET_LEFT = 0.0;
+    //Gate
+    public static double DEPLOY_UP = 0.53;
+    public static double DEPLOY_DOWN = 0.18;
     // Field (inches, (0,0) = bottom-left corner)
     public static double FIELD_SIZE = 141.5;
     public static double ROBOT_LENGTH = 18.0;        // front-to-back
@@ -58,5 +61,4 @@ public class RobotConstants {
     // Pinpoint
     public static double X_POD_OFFSET = 2.014597644956093;
     public static double Y_POD_OFFSET = -5.210694440706509;
-
 }
