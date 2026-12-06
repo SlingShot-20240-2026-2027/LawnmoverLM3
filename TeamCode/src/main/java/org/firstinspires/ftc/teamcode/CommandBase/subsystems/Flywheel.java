@@ -57,7 +57,7 @@ public class Flywheel implements Subsystem {
         switch (state) {
             case RUN:
                 double base = localizer.isLocalized()
-                        ? FLYWHEEL_VEL_INTERCEPT + FLYWHEEL_VEL_SLOPE * localizer.getDistance()
+                        ? FLYWHEEL_VEL_INTERCEPT + FLYWHEEL_VEL_SLOPE * localizer.getAimDistance()
                         : SHOOTER_VELOCITY;
                 target = Range.clip(base + trim, FLYWHEEL_MIN_VELOCITY, FLYWHEEL_MAX_VELOCITY);
                 break;
@@ -68,7 +68,6 @@ public class Flywheel implements Subsystem {
         f1.setVelocity(target);
         f2.setVelocity(target);
     }
-
 
     public void run()  { state = State.RUN; }
     public void stop() { state = State.STOP; }

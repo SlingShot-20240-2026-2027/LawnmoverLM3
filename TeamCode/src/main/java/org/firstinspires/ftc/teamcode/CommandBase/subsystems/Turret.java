@@ -58,7 +58,7 @@ public class Turret implements Subsystem {
         double turretX = localizer.getX() + TURRET_OFFSET_FORWARD * Math.cos(h) - TURRET_OFFSET_LEFT * Math.sin(h);
         double turretY = localizer.getY() + TURRET_OFFSET_FORWARD * Math.sin(h) + TURRET_OFFSET_LEFT * Math.cos(h);
 
-        double targetFieldAngle = Math.toDegrees(Math.atan2(localizer.getHiveY() - turretY, localizer.getHiveX() - turretX));
+        double targetFieldAngle = Math.toDegrees(Math.atan2(localizer.getAimY() - turretY, localizer.getAimX() - turretX));
         double turretAngle = wrapDeg(targetFieldAngle - localizer.getHeading());
 
         double posPerDeg = Math.abs(TURRET_CENTER_POS - TURRET_BACK_POS) / 180.0;
@@ -75,7 +75,6 @@ public class Turret implements Subsystem {
             double toMax = Math.abs(wrapDeg(angle - max));
             angle = toMin <= toMax ? min : max;
         }
-
 
         setServos(TURRET_CENTER_POS - angle * posPerDeg);
     }

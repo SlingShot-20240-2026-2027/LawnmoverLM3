@@ -13,6 +13,8 @@ import static org.firstinspires.ftc.teamcode.globals.RobotConstants.RED_HIVE_TOP
 import static org.firstinspires.ftc.teamcode.globals.RobotConstants.RED_HIVE_TOP_Y;
 import static org.firstinspires.ftc.teamcode.globals.RobotConstants.ROBOT_LENGTH;
 import static org.firstinspires.ftc.teamcode.globals.RobotConstants.ROBOT_WIDTH;
+import static org.firstinspires.ftc.teamcode.globals.RobotConstants.SOTM_ENABLED;
+import static org.firstinspires.ftc.teamcode.globals.RobotConstants.SOTM_FLIGHT_TIME;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 
@@ -31,6 +33,10 @@ import org.firstinspires.ftc.teamcode.globals.RobotHardware;
  * RELOCALIZE (the robot sits in its alliance's corner, back to the end wall, side to the side wall):
  *   BLUE = bottom-right corner, facing up the field (heading 90).
  *   RED  = top-left corner, facing down the field (heading 270).
+ *
+ * SHOOT ON THE MOVE (both alliances): aim point = hive - robot velocity * SOTM_FLIGHT_TIME.
+ *   getHiveX/Y/getDistance   = the real hive
+ *   getAimX/Y/getAimDistance = the point to aim the turret at and size the flywheel for
  */
 public class Localizer implements Subsystem {
 
@@ -43,6 +49,7 @@ public class Localizer implements Subsystem {
 
     private double x, y, heading;
     private double hiveX, hiveY, distance;
+    private double aimX, aimY, aimDistance;
 
     public Localizer(RobotHardware robotHardware, Alliance alliance) {
         this.pinpoint = robotHardware.pinpoint;
@@ -84,6 +91,15 @@ public class Localizer implements Subsystem {
             hiveY = topHalf ? RED_HIVE_TOP_Y : RED_HIVE_BOTTOM_Y;
         }
         distance = Math.hypot(hiveX - x, hiveY - y);
+
+        // Pinpoint velocity is in the same field frame as the pose
+        aimX = hiveX;
+        aimY = hiveY;
+        if (SOTM_ENABLED) {
+            aimX = hiveX - pinpoint.getVelX(DistanceUnit.INCH) * SOTM_FLIGHT_TIME;
+            aimY = hiveY - pinpoint.getVelY(DistanceUnit.INCH) * SOTM_FLIGHT_TIME;
+        }
+        aimDistance = Math.hypot(aimX - x, aimY - y);
     }
 
     private void setCornerPose() {
@@ -104,11 +120,13 @@ public class Localizer implements Subsystem {
     public State getState() { return state; }
     public boolean isLocalized() { return state == State.LOCALIZED; }
 
-
     public double getX() { return x; }
     public double getY() { return y; }
     public double getHeading() { return heading; }
     public double getHiveX() { return hiveX; }
     public double getHiveY() { return hiveY; }
     public double getDistance() { return distance; }
+    public double getAimX() { return aimX; }
+    public double getAimY() { return aimY; }
+    public double getAimDistance() { return aimDistance; }
 }
